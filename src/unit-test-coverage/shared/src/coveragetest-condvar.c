@@ -169,6 +169,29 @@ void Test_OS_CondVarTimedWait(void)
     OSAPI_TEST_FUNCTION_RC(OS_CondVarTimedWait(UT_OBJID_1, &wakeup_time), OS_ERR_INVALID_ID);
 }
 
+void Test_OS_CondVarTimedWaitUntil(void)
+{
+    /*
+     * Test Case For:
+     * int32 OS_CondVarTimedWaitUntil(osal_id_t var_id, OS_clock_type_t clock_type,
+     *          const OS_time_t *abs_wakeup_time)
+     */
+    OS_time_t wakeup_time;
+
+    wakeup_time = OS_TimeAssembleFromMilliseconds(100, 100);
+
+    OSAPI_TEST_FUNCTION_RC(OS_CondVarTimedWaitUntil(UT_OBJID_1, OS_CLOCK_MONOTONIC, &wakeup_time), OS_SUCCESS);
+    OSAPI_TEST_FUNCTION_RC(OS_CondVarTimedWaitUntil(UT_OBJID_1, OS_CLOCK_REALTIME, NULL), OS_INVALID_POINTER);
+    OSAPI_TEST_FUNCTION_RC(OS_CondVarTimedWaitUntil(UT_OBJID_1, (OS_clock_type_t)99, &wakeup_time),
+                           OS_ERR_INVALID_ARGUMENT);
+
+    UT_SetDefaultReturnValue(UT_KEY(OS_CondVarTimedWaitUntil_Impl), OS_ERROR_TIMEOUT);
+    OSAPI_TEST_FUNCTION_RC(OS_CondVarTimedWaitUntil(UT_OBJID_1, OS_CLOCK_MONOTONIC, &wakeup_time), OS_ERROR_TIMEOUT);
+
+    UT_SetDefaultReturnValue(UT_KEY(OS_ObjectIdGetById), OS_ERR_INVALID_ID);
+    OSAPI_TEST_FUNCTION_RC(OS_CondVarTimedWaitUntil(UT_OBJID_1, OS_CLOCK_REALTIME, &wakeup_time), OS_ERR_INVALID_ID);
+}
+
 void Test_OS_CondVarGetIdByName(void)
 {
     /*
@@ -245,6 +268,7 @@ void UtTest_Setup(void)
     ADD_TEST(OS_CondVarBroadcast);
     ADD_TEST(OS_CondVarWait);
     ADD_TEST(OS_CondVarTimedWait);
+    ADD_TEST(OS_CondVarTimedWaitUntil);
     ADD_TEST(OS_CondVarGetIdByName);
     ADD_TEST(OS_CondVarGetInfo);
 }

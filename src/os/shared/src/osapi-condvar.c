@@ -264,6 +264,34 @@ int32 OS_CondVarTimedWait(osal_id_t var_id, const OS_time_t *abs_wakeup_time)
  *           See description in API and header file for detail
  *
  *-----------------------------------------------------------------*/
+int32 OS_CondVarTimedWaitUntil(osal_id_t var_id, OS_clock_type_t clock_type, const OS_time_t *abs_wakeup_time)
+{
+    OS_object_token_t token;
+    int32             return_code;
+
+    /* Check parameters */
+    OS_CHECK_POINTER(abs_wakeup_time);
+
+    if (clock_type != OS_CLOCK_REALTIME && clock_type != OS_CLOCK_MONOTONIC)
+    {
+        return OS_ERR_INVALID_ARGUMENT;
+    }
+
+    return_code = OS_ObjectIdGetById(OS_LOCK_MODE_NONE, OS_OBJECT_TYPE_OS_CONDVAR, var_id, &token);
+    if (return_code == OS_SUCCESS)
+    {
+        return_code = OS_CondVarTimedWaitUntil_Impl(&token, clock_type, abs_wakeup_time);
+    }
+
+    return return_code;
+}
+
+/*----------------------------------------------------------------
+ *
+ *  Purpose: Implemented per public OSAL API
+ *           See description in API and header file for detail
+ *
+ *-----------------------------------------------------------------*/
 int32 OS_CondVarGetIdByName(osal_id_t *var_id, const char *var_name)
 {
     int32 return_code;

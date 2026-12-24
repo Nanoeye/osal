@@ -107,6 +107,17 @@ int32 OS_CondVarTimedWait_Impl(const OS_object_token_t *token, const OS_time_t *
 
 /*----------------------------------------------------------------
 
+    Purpose: Time-Limited wait for the condvar to be signaled using
+             the selected clock domain.
+
+    Returns: OS_SUCCESS on success, OS_ERROR_TIMEOUT on expiry,
+             or relevant error code
+ ------------------------------------------------------------------*/
+int32 OS_CondVarTimedWaitUntil_Impl(const OS_object_token_t *token, OS_clock_type_t clock_type,
+                                    const OS_time_t *abs_wakeup_time);
+
+/*----------------------------------------------------------------
+
     Purpose: Free the OS resources associated with a condvar object
 
     Returns: OS_SUCCESS on success, or relevant error code

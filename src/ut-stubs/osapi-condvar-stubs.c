@@ -160,6 +160,24 @@ int32 OS_CondVarTimedWait(osal_id_t var_id, const OS_time_t *abs_wakeup_time)
 
 /*
  * ----------------------------------------------------
+ * Generated stub function for OS_CondVarTimedWaitUntil()
+ * ----------------------------------------------------
+ */
+int32 OS_CondVarTimedWaitUntil(osal_id_t var_id, OS_clock_type_t clock_type, const OS_time_t *abs_wakeup_time)
+{
+    UT_GenStub_SetupReturnBuffer(OS_CondVarTimedWaitUntil, int32);
+
+    UT_GenStub_AddParam(OS_CondVarTimedWaitUntil, osal_id_t, var_id);
+    UT_GenStub_AddParam(OS_CondVarTimedWaitUntil, OS_clock_type_t, clock_type);
+    UT_GenStub_AddParam(OS_CondVarTimedWaitUntil, const OS_time_t *, abs_wakeup_time);
+
+    UT_GenStub_Execute(OS_CondVarTimedWaitUntil, Basic, NULL);
+
+    return UT_GenStub_GetReturnValue(OS_CondVarTimedWaitUntil, int32);
+}
+
+/*
+ * ----------------------------------------------------
  * Generated stub function for OS_CondVarUnlock()
  * ----------------------------------------------------
  */

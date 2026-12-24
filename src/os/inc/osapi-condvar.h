@@ -207,6 +207,30 @@ int32 OS_CondVarTimedWait(osal_id_t var_id, const OS_time_t *abs_wakeup_time);
 
 /*-------------------------------------------------------------------------------------*/
 /**
+ * @brief Time-limited wait on the condition variable using a selectable clock domain
+ *
+ * Identical in operation to OS_CondVarTimedWait(), except that the caller
+ * specifies which clock domain abs_wakeup_time belongs to (#OS_CLOCK_REALTIME
+ * paired with OS_GetLocalTime(), or #OS_CLOCK_MONOTONIC paired with
+ * OS_GetMonotonicTime()).
+ *
+ * @param[in] var_id          The object ID to operate on
+ * @param[in] clock_type      The clock domain of abs_wakeup_time
+ * @param[in] abs_wakeup_time The absolute time at which the task should be unblocked @nonnull
+ *
+ * @return Execution status, see @ref OSReturnCodes
+ * @retval #OS_SUCCESS @copybrief OS_SUCCESS
+ * @retval #OS_ERROR_TIMEOUT if the deadline expired before the condition was signaled
+ * @retval #OS_INVALID_POINTER if abs_wakeup_time is NULL
+ * @retval #OS_ERR_INVALID_ARGUMENT if clock_type is not a valid clock domain
+ * @retval #OS_ERR_INVALID_ID the id passed in is not a valid condvar
+ * @retval #OS_ERR_OPERATION_NOT_SUPPORTED if the backend does not support the requested clock domain
+ * @retval #OS_ERROR if an unspecified failure occurs
+ */
+int32 OS_CondVarTimedWaitUntil(osal_id_t var_id, OS_clock_type_t clock_type, const OS_time_t *abs_wakeup_time);
+
+/*-------------------------------------------------------------------------------------*/
+/**
  * @brief Deletes the specified condition variable.
  *
  * Delete the condition variable and releases any related system resources.

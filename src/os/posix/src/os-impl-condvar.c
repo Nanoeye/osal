@@ -28,6 +28,9 @@
  ***************************************************************************************/
 
 #include "os-posix.h"
+#ifdef OSAL_HAS_SEM_CLOCKWAIT
+#include "os-impl-sem-clock.h"
+#endif
 #include "os-shared-condvar.h"
 #include "os-shared-idmap.h"
 #include "os-impl-condvar.h"
@@ -310,6 +313,46 @@ int32 OS_CondVarTimedWait_Impl(const OS_object_token_t *token, const OS_time_t *
     }
 
     return OS_SUCCESS;
+}
+
+/*----------------------------------------------------------------
+ *
+ *  Purpose: Implemented per internal OSAL API
+ *           See prototype for argument/return detail
+ *
+ *-----------------------------------------------------------------*/
+int32 OS_CondVarTimedWaitUntil_Impl(const OS_object_token_t *token, OS_clock_type_t clock_type,
+                                    const OS_time_t *abs_wakeup_time)
+{
+#ifdef OSAL_HAS_SEM_CLOCKWAIT
+    struct timespec                    limit;
+    int                                status;
+    OS_impl_condvar_internal_record_t *impl;
+
+    impl  = OS_OBJECT_TABLE_GET(OS_impl_condvar_table, *token);
+    limit = OS_Posix_SemDeadline(*abs_wakeup_time);
+
+    pthread_cleanup_push(OS_Posix_CondVarReleaseMutex, &impl->mut);
+    status = pthread_cond_clockwait(&impl->cv, &impl->mut, OS_Posix_SemClock(clock_type), &limit);
+    pthread_cleanup_pop(false);
+
+    if (status == ETIMEDOUT)
+    {
+        return OS_ERROR_TIMEOUT;
+    }
+    if (status != 0)
+    {
+        return OS_ERROR;
+    }
+
+    return OS_SUCCESS;
+#else
+    if (clock_type == OS_CLOCK_REALTIME)
+    {
+        return OS_CondVarTimedWait_Impl(token, abs_wakeup_time);
+    }
+    return OS_ERR_OPERATION_NOT_SUPPORTED;
+#endif
 }
 
 /*----------------------------------------------------------------

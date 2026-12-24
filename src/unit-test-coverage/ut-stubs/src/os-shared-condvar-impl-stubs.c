@@ -142,6 +142,25 @@ int32 OS_CondVarTimedWait_Impl(const OS_object_token_t *token, const OS_time_t *
 
 /*
  * ----------------------------------------------------
+ * Generated stub function for OS_CondVarTimedWaitUntil_Impl()
+ * ----------------------------------------------------
+ */
+int32 OS_CondVarTimedWaitUntil_Impl(const OS_object_token_t *token, OS_clock_type_t clock_type,
+                                    const OS_time_t *abs_wakeup_time)
+{
+    UT_GenStub_SetupReturnBuffer(OS_CondVarTimedWaitUntil_Impl, int32);
+
+    UT_GenStub_AddParam(OS_CondVarTimedWaitUntil_Impl, const OS_object_token_t *, token);
+    UT_GenStub_AddParam(OS_CondVarTimedWaitUntil_Impl, OS_clock_type_t, clock_type);
+    UT_GenStub_AddParam(OS_CondVarTimedWaitUntil_Impl, const OS_time_t *, abs_wakeup_time);
+
+    UT_GenStub_Execute(OS_CondVarTimedWaitUntil_Impl, Basic, NULL);
+
+    return UT_GenStub_GetReturnValue(OS_CondVarTimedWaitUntil_Impl, int32);
+}
+
+/*
+ * ----------------------------------------------------
  * Generated stub function for OS_CondVarUnlock_Impl()
  * ----------------------------------------------------
  */
