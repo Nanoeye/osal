@@ -87,6 +87,29 @@ void Test_OS_BinSemGive(void)
     OSAPI_TEST_FUNCTION_RC(OS_BinSemGive(UT_OBJID_1), OS_ERR_INVALID_ID);
 }
 
+void Test_OS_BinSemExtendedWait(void)
+{
+    /*
+     * Test Case For:
+     * int32 OS_BinSemTryTake(osal_id_t sem_id)
+     * int32 OS_BinSemTimedWaitUntil(osal_id_t sem_id, OS_clock_type_t clock_type,
+     *          const OS_time_t *deadline)
+     */
+    OS_time_t deadline = OS_TIME_ZERO;
+
+    OSAPI_TEST_FUNCTION_RC(OS_BinSemTryTake(UT_OBJID_1), OS_SUCCESS);
+    UT_SetDefaultReturnValue(UT_KEY(OS_BinSemTryTake_Impl), OS_SEM_WOULD_BLOCK);
+    OSAPI_TEST_FUNCTION_RC(OS_BinSemTryTake(UT_OBJID_1), OS_SEM_WOULD_BLOCK);
+    OSAPI_TEST_FUNCTION_RC(OS_BinSemTimedWaitUntil(UT_OBJID_1, OS_CLOCK_MONOTONIC, &deadline), OS_SUCCESS);
+    UT_SetDefaultReturnValue(UT_KEY(OS_BinSemTimedWaitUntil_Impl), OS_SEM_TIMEOUT);
+    OSAPI_TEST_FUNCTION_RC(OS_BinSemTimedWaitUntil(UT_OBJID_1, OS_CLOCK_MONOTONIC, &deadline), OS_SEM_TIMEOUT);
+    OSAPI_TEST_FUNCTION_RC(OS_BinSemTimedWaitUntil(UT_OBJID_1, OS_CLOCK_REALTIME, NULL), OS_INVALID_POINTER);
+    OSAPI_TEST_FUNCTION_RC(OS_BinSemTimedWaitUntil(UT_OBJID_1, (OS_clock_type_t)99, &deadline), OS_ERR_INVALID_ARGUMENT);
+    UT_SetDefaultReturnValue(UT_KEY(OS_ObjectIdGetById), OS_ERR_INVALID_ID);
+    OSAPI_TEST_FUNCTION_RC(OS_BinSemTryTake(UT_OBJID_1), OS_ERR_INVALID_ID);
+    OSAPI_TEST_FUNCTION_RC(OS_BinSemTimedWaitUntil(UT_OBJID_1, OS_CLOCK_REALTIME, &deadline), OS_ERR_INVALID_ID);
+}
+
 void Test_OS_BinSemTake(void)
 {
     /*
@@ -202,6 +225,7 @@ void UtTest_Setup(void)
     ADD_TEST(OS_BinSemCreate);
     ADD_TEST(OS_BinSemDelete);
     ADD_TEST(OS_BinSemGive);
+    ADD_TEST(OS_BinSemExtendedWait);
     ADD_TEST(OS_BinSemTake);
     ADD_TEST(OS_BinSemFlush);
     ADD_TEST(OS_BinSemTimedWait);

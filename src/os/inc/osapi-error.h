@@ -131,6 +131,7 @@ typedef char os_status_string_t[OS_STATUS_STRING_LENGTH];
 #define OS_ERR_INVALID_ARGUMENT        (-42) /**< @brief Invalid argument value (other than ID or size) */
 #define OS_ERR_TRY_AGAIN               (-43) /**< @brief Failure is temporary in nature, call may be repeated */
 #define OS_ERR_EMPTY_SET               (-44) /**< @brief Address or name lookup returned no results */
+#define OS_SEM_WOULD_BLOCK             (-45) /**< @brief TryTake could not acquire immediately */
 
 /*
 ** Defines for File System Calls

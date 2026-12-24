@@ -87,6 +87,29 @@ void Test_OS_CountSemGive(void)
     OSAPI_TEST_FUNCTION_RC(OS_CountSemGive(UT_OBJID_1), OS_ERR_INVALID_ID);
 }
 
+void Test_OS_CountSemExtendedWait(void)
+{
+    /*
+     * Test Case For:
+     * int32 OS_CountSemTryTake(osal_id_t sem_id)
+     * int32 OS_CountSemTimedWaitUntil(osal_id_t sem_id, OS_clock_type_t clock_type,
+     *          const OS_time_t *deadline)
+     */
+    OS_time_t deadline = OS_TIME_ZERO;
+
+    OSAPI_TEST_FUNCTION_RC(OS_CountSemTryTake(UT_OBJID_1), OS_SUCCESS);
+    UT_SetDefaultReturnValue(UT_KEY(OS_CountSemTryTake_Impl), OS_SEM_WOULD_BLOCK);
+    OSAPI_TEST_FUNCTION_RC(OS_CountSemTryTake(UT_OBJID_1), OS_SEM_WOULD_BLOCK);
+    OSAPI_TEST_FUNCTION_RC(OS_CountSemTimedWaitUntil(UT_OBJID_1, OS_CLOCK_MONOTONIC, &deadline), OS_SUCCESS);
+    UT_SetDefaultReturnValue(UT_KEY(OS_CountSemTimedWaitUntil_Impl), OS_SEM_TIMEOUT);
+    OSAPI_TEST_FUNCTION_RC(OS_CountSemTimedWaitUntil(UT_OBJID_1, OS_CLOCK_MONOTONIC, &deadline), OS_SEM_TIMEOUT);
+    OSAPI_TEST_FUNCTION_RC(OS_CountSemTimedWaitUntil(UT_OBJID_1, OS_CLOCK_REALTIME, NULL), OS_INVALID_POINTER);
+    OSAPI_TEST_FUNCTION_RC(OS_CountSemTimedWaitUntil(UT_OBJID_1, (OS_clock_type_t)99, &deadline), OS_ERR_INVALID_ARGUMENT);
+    UT_SetDefaultReturnValue(UT_KEY(OS_ObjectIdGetById), OS_ERR_INVALID_ID);
+    OSAPI_TEST_FUNCTION_RC(OS_CountSemTryTake(UT_OBJID_1), OS_ERR_INVALID_ID);
+    OSAPI_TEST_FUNCTION_RC(OS_CountSemTimedWaitUntil(UT_OBJID_1, OS_CLOCK_REALTIME, &deadline), OS_ERR_INVALID_ID);
+}
+
 void Test_OS_CountSemTake(void)
 {
     /*
@@ -190,6 +213,7 @@ void UtTest_Setup(void)
     ADD_TEST(OS_CountSemCreate);
     ADD_TEST(OS_CountSemDelete);
     ADD_TEST(OS_CountSemGive);
+    ADD_TEST(OS_CountSemExtendedWait);
     ADD_TEST(OS_CountSemTake);
     ADD_TEST(OS_CountSemTimedWait);
     ADD_TEST(OS_CountSemGetIdByName);

@@ -129,3 +129,45 @@ int32 OS_MutSemTake(osal_id_t sem_id)
 
     return UT_GenStub_GetReturnValue(OS_MutSemTake, int32);
 }
+
+/*
+ * ----------------------------------------------------
+ * Generated stub function for OS_MutSemTryTake()
+ * ----------------------------------------------------
+ */
+int32 OS_MutSemTryTake(osal_id_t sem_id)
+{
+    UT_GenStub_SetupReturnBuffer(OS_MutSemTryTake, int32);
+    UT_GenStub_AddParam(OS_MutSemTryTake, osal_id_t, sem_id);
+    UT_GenStub_Execute(OS_MutSemTryTake, Basic, NULL);
+    return UT_GenStub_GetReturnValue(OS_MutSemTryTake, int32);
+}
+
+/*
+ * ----------------------------------------------------
+ * Generated stub function for OS_MutSemTimedWait()
+ * ----------------------------------------------------
+ */
+int32 OS_MutSemTimedWait(osal_id_t sem_id, uint32 msecs)
+{
+    UT_GenStub_SetupReturnBuffer(OS_MutSemTimedWait, int32);
+    UT_GenStub_AddParam(OS_MutSemTimedWait, osal_id_t, sem_id);
+    UT_GenStub_AddParam(OS_MutSemTimedWait, uint32, msecs);
+    UT_GenStub_Execute(OS_MutSemTimedWait, Basic, NULL);
+    return UT_GenStub_GetReturnValue(OS_MutSemTimedWait, int32);
+}
+
+/*
+ * ----------------------------------------------------
+ * Generated stub function for OS_MutSemTimedWaitUntil()
+ * ----------------------------------------------------
+ */
+int32 OS_MutSemTimedWaitUntil(osal_id_t sem_id, OS_clock_type_t clock_type, const OS_time_t *deadline)
+{
+    UT_GenStub_SetupReturnBuffer(OS_MutSemTimedWaitUntil, int32);
+    UT_GenStub_AddParam(OS_MutSemTimedWaitUntil, osal_id_t, sem_id);
+    UT_GenStub_AddParam(OS_MutSemTimedWaitUntil, OS_clock_type_t, clock_type);
+    UT_GenStub_AddParam(OS_MutSemTimedWaitUntil, const OS_time_t *, deadline);
+    UT_GenStub_Execute(OS_MutSemTimedWaitUntil, Basic, NULL);
+    return UT_GenStub_GetReturnValue(OS_MutSemTimedWaitUntil, int32);
+}

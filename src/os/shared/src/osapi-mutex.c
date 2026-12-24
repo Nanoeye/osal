@@ -94,6 +94,10 @@ int32 OS_MutSemCreate(osal_id_t *sem_id, const char *sem_name, uint32 options)
     /* Check parameters */
     OS_CHECK_POINTER(sem_id);
     OS_CHECK_APINAME(sem_name);
+    if (options != OS_MUTSEM_OPT_DEFAULT && options != OS_MUTSEM_OPT_NON_RECURSIVE)
+    {
+        return OS_ERR_INVALID_ARGUMENT;
+    }
 
     /* Note - the common ObjectIdAllocate routine will lock the object type and leave it locked. */
     return_code = OS_ObjectIdAllocateNew(LOCAL_OBJID_TYPE, sem_name, &token);
@@ -253,4 +257,82 @@ int32 OS_MutSemGetInfo(osal_id_t sem_id, OS_mut_sem_prop_t *mut_prop)
     }
 
     return return_code;
+}
+
+/*----------------------------------------------------------------
+ *
+ *  Purpose: Implemented per public OSAL API
+ *           See description in API and header file for detail
+ *
+ *-----------------------------------------------------------------*/
+int32 OS_MutSemTryTake(osal_id_t sem_id)
+{
+    OS_object_token_t token;
+    int32             status;
+
+    status = OS_ObjectIdGetById(OS_LOCK_MODE_NONE, LOCAL_OBJID_TYPE, sem_id, &token);
+    if (status == OS_SUCCESS)
+    {
+        status = OS_MutSemTryTake_Impl(&token);
+        if (status == OS_SUCCESS)
+        {
+            OS_OBJECT_TABLE_GET(OS_mutex_table, token)->last_owner = OS_TaskGetId();
+        }
+    }
+    return status;
+}
+
+/*----------------------------------------------------------------
+ *
+ *  Purpose: Implemented per public OSAL API
+ *           See description in API and header file for detail
+ *
+ *-----------------------------------------------------------------*/
+int32 OS_MutSemTimedWait(osal_id_t sem_id, uint32 msecs)
+{
+    OS_object_token_t token;
+    int32             status;
+
+    status = OS_ObjectIdGetById(OS_LOCK_MODE_NONE, LOCAL_OBJID_TYPE, sem_id, &token);
+    if (status == OS_SUCCESS)
+    {
+        status = OS_MutSemTimedWait_Impl(&token, msecs);
+        if (status == OS_SUCCESS)
+        {
+            OS_OBJECT_TABLE_GET(OS_mutex_table, token)->last_owner = OS_TaskGetId();
+        }
+    }
+    return status;
+}
+
+/*----------------------------------------------------------------
+ *
+ *  Purpose: Implemented per public OSAL API
+ *           See description in API and header file for detail
+ *
+ *-----------------------------------------------------------------*/
+int32 OS_MutSemTimedWaitUntil(osal_id_t sem_id, OS_clock_type_t clock_type, const OS_time_t *deadline)
+{
+    OS_object_token_t token;
+    int32             status;
+
+    if (deadline == NULL)
+    {
+        return OS_INVALID_POINTER;
+    }
+    if (clock_type != OS_CLOCK_REALTIME && clock_type != OS_CLOCK_MONOTONIC)
+    {
+        return OS_ERR_INVALID_ARGUMENT;
+    }
+
+    status = OS_ObjectIdGetById(OS_LOCK_MODE_NONE, LOCAL_OBJID_TYPE, sem_id, &token);
+    if (status == OS_SUCCESS)
+    {
+        status = OS_MutSemTimedWaitUntil_Impl(&token, clock_type, deadline);
+        if (status == OS_SUCCESS)
+        {
+            OS_OBJECT_TABLE_GET(OS_mutex_table, token)->last_owner = OS_TaskGetId();
+        }
+    }
+    return status;
 }

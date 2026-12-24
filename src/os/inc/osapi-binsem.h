@@ -27,6 +27,7 @@
 
 #include "osconfig.h"
 #include "common_types.h"
+#include "osapi-clock.h"
 
 /** @defgroup OSSemaphoreStates OSAL Semaphore State Defines
  * @{
@@ -123,6 +124,48 @@ int32 OS_BinSemGive(osal_id_t sem_id);
  * @retval #OS_SEM_FAILURE if an unspecified failure occurs @covtest
  */
 int32 OS_BinSemTake(osal_id_t sem_id);
+
+/*-------------------------------------------------------------------------------------*/
+/**
+ * @brief Attempt to decrement the semaphore value without blocking
+ *
+ * The function attempts to lock the semaphore referenced by sem_id immediately.
+ * If the semaphore is currently unavailable, it returns immediately with
+ * #OS_SEM_WOULD_BLOCK instead of blocking the calling task.
+ *
+ * @param[in] sem_id The object ID to operate on
+ *
+ * @return Execution status, see @ref OSReturnCodes
+ * @retval #OS_SUCCESS @copybrief OS_SUCCESS
+ * @retval #OS_SEM_WOULD_BLOCK if the semaphore could not be acquired immediately
+ * @retval #OS_ERR_INVALID_ID the Id passed in is not a valid binary semaphore
+ * @retval #OS_ERR_OPERATION_NOT_SUPPORTED if the backend does not support this operation
+ * @retval #OS_SEM_FAILURE if an unspecified failure occurs @covtest
+ */
+int32 OS_BinSemTryTake(osal_id_t sem_id);
+
+/*-------------------------------------------------------------------------------------*/
+/**
+ * @brief Decrement the semaphore value before an absolute deadline
+ *
+ * The function locks the semaphore referenced by sem_id, waiting at most until
+ * the absolute deadline in the selected clock domain. An immediately available
+ * semaphore can still be acquired even if the deadline has already expired.
+ *
+ * @param[in] sem_id     The object ID to operate on
+ * @param[in] clock_type The clock domain of the deadline (#OS_CLOCK_REALTIME or #OS_CLOCK_MONOTONIC)
+ * @param[in] deadline   Pointer to the absolute deadline time @nonnull
+ *
+ * @return Execution status, see @ref OSReturnCodes
+ * @retval #OS_SUCCESS @copybrief OS_SUCCESS
+ * @retval #OS_SEM_TIMEOUT if the semaphore was not acquired before the deadline
+ * @retval #OS_INVALID_POINTER if deadline is NULL
+ * @retval #OS_ERR_INVALID_ARGUMENT if clock_type is not a valid clock domain
+ * @retval #OS_ERR_INVALID_ID the Id passed in is not a valid binary semaphore
+ * @retval #OS_ERR_OPERATION_NOT_SUPPORTED if the backend does not support clock-selectable waits
+ * @retval #OS_SEM_FAILURE if an unspecified failure occurs @covtest
+ */
+int32 OS_BinSemTimedWaitUntil(osal_id_t sem_id, OS_clock_type_t clock_type, const OS_time_t *deadline);
 
 /*-------------------------------------------------------------------------------------*/
 /**

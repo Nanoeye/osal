@@ -30,6 +30,9 @@
  ***************************************************************************************/
 
 #include "os-posix.h"
+#ifdef OSAL_HAS_SEM_CLOCKWAIT
+#include "os-impl-sem-clock.h"
+#endif
 #include "os-shared-idmap.h"
 #include "os-shared-binsem.h"
 #include "os-impl-binsem.h"
@@ -359,8 +362,10 @@ int32 OS_BinSemFlush_Impl(const OS_object_token_t *token)
             becomes nonzero (via SemGive) or the semaphore gets flushed.
 
 ---------------------------------------------------------------------------------------*/
-static int32 OS_GenericBinSemTake_Impl(const OS_object_token_t *token, const struct timespec *timeout)
+static int32 OS_GenericBinSemTake_Impl(const OS_object_token_t *token, const struct timespec *timeout,
+                                       const clockid_t *clock_id)
 {
+    int                               status;
     sig_atomic_t                      flush_count;
     int32                             return_code;
     OS_impl_binsem_internal_record_t *sem;
@@ -371,7 +376,17 @@ static int32 OS_GenericBinSemTake_Impl(const OS_object_token_t *token, const str
      * Note - this lock should be quickly available - should not delay here.
      * The main delay is in the pthread_cond_wait() below.
      */
-    /* Lock the mutex ( not the table! ) */
+#ifdef OSAL_HAS_SEM_CLOCKWAIT
+    if (clock_id != NULL)
+    {
+        status = pthread_mutex_clocklock(&sem->id, *clock_id, timeout);
+        if (status != 0)
+        {
+            return status == ETIMEDOUT ? OS_SEM_TIMEOUT : OS_SEM_FAILURE;
+        }
+    }
+    else
+#endif
     if (OS_Posix_BinSemAcquireMutex(&sem->id) != OS_SUCCESS)
     {
         return OS_SEM_FAILURE;
@@ -412,11 +427,21 @@ static int32 OS_GenericBinSemTake_Impl(const OS_object_token_t *token, const str
         if (timeout == NULL)
         {
             /* wait forever */
-            pthread_cond_wait(&(sem->cv), &(sem->id));
+            status = pthread_cond_wait(&sem->cv, &sem->id);
         }
-        else if (pthread_cond_timedwait(&(sem->cv), &(sem->id), timeout) == ETIMEDOUT)
+#ifdef OSAL_HAS_SEM_CLOCKWAIT
+        else if (clock_id != NULL)
         {
-            return_code = OS_SEM_TIMEOUT;
+            status = pthread_cond_clockwait(&sem->cv, &sem->id, *clock_id, timeout);
+        }
+#endif
+        else
+        {
+            status = pthread_cond_timedwait(&sem->cv, &sem->id, timeout);
+        }
+        if (status != 0)
+        {
+            return_code = status == ETIMEDOUT ? OS_SEM_TIMEOUT : OS_SEM_FAILURE;
             break;
         }
     }
@@ -445,7 +470,7 @@ static int32 OS_GenericBinSemTake_Impl(const OS_object_token_t *token, const str
  *-----------------------------------------------------------------*/
 int32 OS_BinSemTake_Impl(const OS_object_token_t *token)
 {
-    return (OS_GenericBinSemTake_Impl(token, NULL));
+    return (OS_GenericBinSemTake_Impl(token, NULL, NULL));
 }
 
 /*----------------------------------------------------------------
@@ -463,7 +488,7 @@ int32 OS_BinSemTimedWait_Impl(const OS_object_token_t *token, uint32 msecs)
      */
     OS_Posix_CompAbsDelayTime(msecs, &ts);
 
-    return (OS_GenericBinSemTake_Impl(token, &ts));
+    return (OS_GenericBinSemTake_Impl(token, &ts, NULL));
 }
 
 /*----------------------------------------------------------------
@@ -482,3 +507,53 @@ int32 OS_BinSemGetInfo_Impl(const OS_object_token_t *token, OS_bin_sem_prop_t *s
     sem_prop->value = sem->current_value;
     return OS_SUCCESS;
 }
+
+/*----------------------------------------------------------------
+ *
+ *  Purpose: Implemented per internal OSAL API
+ *           See prototype for argument/return detail
+ *
+ *-----------------------------------------------------------------*/
+int32 OS_BinSemTryTake_Impl(const OS_object_token_t *token)
+{
+    OS_impl_binsem_internal_record_t *sem = OS_OBJECT_TABLE_GET(OS_impl_bin_sem_table, *token);
+    int status = pthread_mutex_trylock(&sem->id);
+    int32 result;
+
+    if (status != 0)
+    {
+        return status == EBUSY ? OS_SEM_WOULD_BLOCK : OS_SEM_FAILURE;
+    }
+    result = sem->current_value ? OS_SUCCESS : OS_SEM_WOULD_BLOCK;
+    sem->current_value = 0;
+    return pthread_mutex_unlock(&sem->id) == 0 ? result : OS_SEM_FAILURE;
+}
+
+#ifdef OSAL_HAS_SEM_CLOCKWAIT
+/*----------------------------------------------------------------
+ *
+ *  Purpose: Implemented per internal OSAL API
+ *           See prototype for argument/return detail
+ *
+ *-----------------------------------------------------------------*/
+int32 OS_BinSemTimedWaitUntil_Impl(const OS_object_token_t *token, OS_clock_type_t clock_type,
+                                   const OS_time_t *deadline)
+{
+    struct timespec ts = OS_Posix_SemDeadline(*deadline);
+    clockid_t clock_id = OS_Posix_SemClock(clock_type);
+
+    return OS_GenericBinSemTake_Impl(token, &ts, &clock_id);
+}
+#else
+/*----------------------------------------------------------------
+ *
+ *  Purpose: Implemented per internal OSAL API
+ *           See prototype for argument/return detail
+ *
+ *-----------------------------------------------------------------*/
+int32 OS_BinSemTimedWaitUntil_Impl(const OS_object_token_t *token, OS_clock_type_t clock_type,
+                                   const OS_time_t *deadline)
+{
+    return OS_ERR_OPERATION_NOT_SUPPORTED;
+}
+#endif

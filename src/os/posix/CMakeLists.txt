@@ -122,3 +122,27 @@ target_include_directories(osal_posix_impl PRIVATE
 target_compile_definitions(osal_public_api INTERFACE
     _POSIX_OS_
 )
+
+target_compile_definitions(osal_posix_impl PRIVATE
+    _GNU_SOURCE
+)
+
+include(CheckSymbolExists)
+include(CMakePushCheckState)
+cmake_push_check_state(RESET)
+set(CMAKE_REQUIRED_DEFINITIONS -D_GNU_SOURCE)
+set(CMAKE_REQUIRED_LIBRARIES pthread)
+set(OSAL_POSIX_HAS_CLOCKWAIT TRUE)
+foreach(fn sem_clockwait pthread_cond_clockwait pthread_mutex_clocklock)
+    check_symbol_exists(${fn} "pthread.h;semaphore.h" HAVE_${fn})
+    if(NOT HAVE_${fn})
+        set(OSAL_POSIX_HAS_CLOCKWAIT FALSE)
+    endif()
+endforeach()
+cmake_pop_check_state()
+
+if(OSAL_POSIX_HAS_CLOCKWAIT)
+    target_compile_definitions(osal_posix_impl PRIVATE OSAL_HAS_SEM_CLOCKWAIT)
+else()
+    message(STATUS "POSIX OSAL: clock-selectable semaphore waits unavailable; returning OS_ERR_OPERATION_NOT_SUPPORTED")
+endif()

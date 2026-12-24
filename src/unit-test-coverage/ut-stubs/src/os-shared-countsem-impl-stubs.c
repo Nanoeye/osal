@@ -124,3 +124,31 @@ int32 OS_CountSemTimedWait_Impl(const OS_object_token_t *token, uint32 msecs)
 
     return UT_GenStub_GetReturnValue(OS_CountSemTimedWait_Impl, int32);
 }
+
+/*
+ * ----------------------------------------------------
+ * Generated stub function for OS_CountSemTryTake_Impl()
+ * ----------------------------------------------------
+ */
+int32 OS_CountSemTryTake_Impl(const OS_object_token_t *token)
+{
+    UT_GenStub_SetupReturnBuffer(OS_CountSemTryTake_Impl, int32);
+    UT_GenStub_AddParam(OS_CountSemTryTake_Impl, const OS_object_token_t *, token);
+    UT_GenStub_Execute(OS_CountSemTryTake_Impl, Basic, NULL);
+    return UT_GenStub_GetReturnValue(OS_CountSemTryTake_Impl, int32);
+}
+
+/*
+ * ----------------------------------------------------
+ * Generated stub function for OS_CountSemTimedWaitUntil_Impl()
+ * ----------------------------------------------------
+ */
+int32 OS_CountSemTimedWaitUntil_Impl(const OS_object_token_t *token, OS_clock_type_t clock_type, const OS_time_t *deadline)
+{
+    UT_GenStub_SetupReturnBuffer(OS_CountSemTimedWaitUntil_Impl, int32);
+    UT_GenStub_AddParam(OS_CountSemTimedWaitUntil_Impl, const OS_object_token_t *, token);
+    UT_GenStub_AddParam(OS_CountSemTimedWaitUntil_Impl, OS_clock_type_t, clock_type);
+    UT_GenStub_AddParam(OS_CountSemTimedWaitUntil_Impl, const OS_time_t *, deadline);
+    UT_GenStub_Execute(OS_CountSemTimedWaitUntil_Impl, Basic, NULL);
+    return UT_GenStub_GetReturnValue(OS_CountSemTimedWaitUntil_Impl, int32);
+}

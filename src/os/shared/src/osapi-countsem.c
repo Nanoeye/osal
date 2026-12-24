@@ -247,3 +247,50 @@ int32 OS_CountSemGetInfo(osal_id_t sem_id, OS_count_sem_prop_t *count_prop)
 
     return return_code;
 }
+
+/*----------------------------------------------------------------
+ *
+ *  Purpose: Implemented per public OSAL API
+ *           See description in API and header file for detail
+ *
+ *-----------------------------------------------------------------*/
+int32 OS_CountSemTryTake(osal_id_t sem_id)
+{
+    OS_object_token_t token;
+    int32             status;
+
+    status = OS_ObjectIdGetById(OS_LOCK_MODE_NONE, LOCAL_OBJID_TYPE, sem_id, &token);
+    if (status == OS_SUCCESS)
+    {
+        status = OS_CountSemTryTake_Impl(&token);
+    }
+    return status;
+}
+
+/*----------------------------------------------------------------
+ *
+ *  Purpose: Implemented per public OSAL API
+ *           See description in API and header file for detail
+ *
+ *-----------------------------------------------------------------*/
+int32 OS_CountSemTimedWaitUntil(osal_id_t sem_id, OS_clock_type_t clock_type, const OS_time_t *deadline)
+{
+    OS_object_token_t token;
+    int32             status;
+
+    if (deadline == NULL)
+    {
+        return OS_INVALID_POINTER;
+    }
+    if (clock_type != OS_CLOCK_REALTIME && clock_type != OS_CLOCK_MONOTONIC)
+    {
+        return OS_ERR_INVALID_ARGUMENT;
+    }
+
+    status = OS_ObjectIdGetById(OS_LOCK_MODE_NONE, LOCAL_OBJID_TYPE, sem_id, &token);
+    if (status == OS_SUCCESS)
+    {
+        status = OS_CountSemTimedWaitUntil_Impl(&token, clock_type, deadline);
+    }
+    return status;
+}

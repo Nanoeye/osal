@@ -277,3 +277,26 @@ int32 OS_BinSemGetInfo_Impl(const OS_object_token_t *token, OS_bin_sem_prop_t *b
     /* RTEMS has no API for obtaining the current value of a semaphore */
     return OS_ERR_NOT_IMPLEMENTED;
 }
+
+/*----------------------------------------------------------------
+ *
+ *  Purpose: Implemented per internal OSAL API
+ *           See prototype for argument/return detail
+ *
+ *-----------------------------------------------------------------*/
+int32 OS_BinSemTryTake_Impl(const OS_object_token_t *token)
+{
+    return OS_ERR_OPERATION_NOT_SUPPORTED;
+}
+
+/*----------------------------------------------------------------
+ *
+ *  Purpose: Implemented per internal OSAL API
+ *           See prototype for argument/return detail
+ *
+ *-----------------------------------------------------------------*/
+int32 OS_BinSemTimedWaitUntil_Impl(const OS_object_token_t *token, OS_clock_type_t clock_type,
+                                   const OS_time_t *deadline)
+{
+    return OS_ERR_OPERATION_NOT_SUPPORTED;
+}

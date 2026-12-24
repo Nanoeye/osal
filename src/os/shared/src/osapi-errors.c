@@ -54,6 +54,7 @@ static const OS_ErrorTable_Entry_t OS_GLOBAL_ERROR_NAME_TABLE[] = {
     { OS_ERROR_TIMEOUT,               "OS_ERROR_TIMEOUT"               },
     { OS_INVALID_INT_NUM,             "OS_INVALID_INT_NUM"             },
     { OS_SEM_FAILURE,                 "OS_SEM_FAILURE"                 },
+    { OS_SEM_WOULD_BLOCK,             "OS_SEM_WOULD_BLOCK"             },
     { OS_SEM_TIMEOUT,                 "OS_SEM_TIMEOUT"                 },
     { OS_QUEUE_EMPTY,                 "OS_QUEUE_EMPTY"                 },
     { OS_QUEUE_FULL,                  "OS_QUEUE_FULL"                  },

@@ -275,3 +275,50 @@ int32 OS_BinSemGetInfo(osal_id_t sem_id, OS_bin_sem_prop_t *bin_prop)
 
     return return_code;
 }
+
+/*----------------------------------------------------------------
+ *
+ *  Purpose: Implemented per public OSAL API
+ *           See description in API and header file for detail
+ *
+ *-----------------------------------------------------------------*/
+int32 OS_BinSemTryTake(osal_id_t sem_id)
+{
+    OS_object_token_t token;
+    int32             status;
+
+    status = OS_ObjectIdGetById(OS_LOCK_MODE_NONE, LOCAL_OBJID_TYPE, sem_id, &token);
+    if (status == OS_SUCCESS)
+    {
+        status = OS_BinSemTryTake_Impl(&token);
+    }
+    return status;
+}
+
+/*----------------------------------------------------------------
+ *
+ *  Purpose: Implemented per public OSAL API
+ *           See description in API and header file for detail
+ *
+ *-----------------------------------------------------------------*/
+int32 OS_BinSemTimedWaitUntil(osal_id_t sem_id, OS_clock_type_t clock_type, const OS_time_t *deadline)
+{
+    OS_object_token_t token;
+    int32             status;
+
+    if (deadline == NULL)
+    {
+        return OS_INVALID_POINTER;
+    }
+    if (clock_type != OS_CLOCK_REALTIME && clock_type != OS_CLOCK_MONOTONIC)
+    {
+        return OS_ERR_INVALID_ARGUMENT;
+    }
+
+    status = OS_ObjectIdGetById(OS_LOCK_MODE_NONE, LOCAL_OBJID_TYPE, sem_id, &token);
+    if (status == OS_SUCCESS)
+    {
+        status = OS_BinSemTimedWaitUntil_Impl(&token, clock_type, deadline);
+    }
+    return status;
+}

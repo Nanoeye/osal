@@ -67,6 +67,11 @@ int32 OS_MutSemCreate_Impl(const OS_object_token_t *token, uint32 options)
     SEM_ID                            tmp_sem_id;
     OS_impl_mutsem_internal_record_t *impl;
 
+    if (options != OS_MUTSEM_OPT_DEFAULT)
+    {
+        return OS_ERR_OPERATION_NOT_SUPPORTED;
+    }
+
     impl = OS_OBJECT_TABLE_GET(OS_impl_mutex_table, *token);
 
     /* Initialize VxWorks Semaphore.
@@ -144,4 +149,38 @@ int32 OS_MutSemGetInfo_Impl(const OS_object_token_t *token, OS_mut_sem_prop_t *m
 {
     /* VxWorks provides no additional info */
     return OS_SUCCESS;
+}
+
+/*----------------------------------------------------------------
+ *
+ *  Purpose: Implemented per internal OSAL API
+ *           See prototype for argument/return detail
+ *
+ *-----------------------------------------------------------------*/
+int32 OS_MutSemTryTake_Impl(const OS_object_token_t *token)
+{
+    return OS_ERR_OPERATION_NOT_SUPPORTED;
+}
+
+/*----------------------------------------------------------------
+ *
+ *  Purpose: Implemented per internal OSAL API
+ *           See prototype for argument/return detail
+ *
+ *-----------------------------------------------------------------*/
+int32 OS_MutSemTimedWait_Impl(const OS_object_token_t *token, uint32 msecs)
+{
+    return OS_ERR_OPERATION_NOT_SUPPORTED;
+}
+
+/*----------------------------------------------------------------
+ *
+ *  Purpose: Implemented per internal OSAL API
+ *           See prototype for argument/return detail
+ *
+ *-----------------------------------------------------------------*/
+int32 OS_MutSemTimedWaitUntil_Impl(const OS_object_token_t *token, OS_clock_type_t clock_type,
+                                   const OS_time_t *deadline)
+{
+    return OS_ERR_OPERATION_NOT_SUPPORTED;
 }

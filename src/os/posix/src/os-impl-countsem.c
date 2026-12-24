@@ -28,6 +28,9 @@
  ***************************************************************************************/
 
 #include "os-posix.h"
+#ifdef OSAL_HAS_SEM_CLOCKWAIT
+#include "os-impl-sem-clock.h"
+#endif
 #include "os-impl-countsem.h"
 #include "os-shared-countsem.h"
 #include "os-shared-idmap.h"
@@ -208,3 +211,56 @@ int32 OS_CountSemGetInfo_Impl(const OS_object_token_t *token, OS_count_sem_prop_
     count_prop->value = sval;
     return OS_SUCCESS;
 }
+
+/*----------------------------------------------------------------
+ *
+ *  Purpose: Implemented per internal OSAL API
+ *           See prototype for argument/return detail
+ *
+ *-----------------------------------------------------------------*/
+int32 OS_CountSemTryTake_Impl(const OS_object_token_t *token)
+{
+    OS_impl_countsem_internal_record_t *impl = OS_OBJECT_TABLE_GET(OS_impl_count_sem_table, *token);
+
+    if (sem_trywait(&impl->id) == 0)
+    {
+        return OS_SUCCESS;
+    }
+    return errno == EAGAIN ? OS_SEM_WOULD_BLOCK : OS_SEM_FAILURE;
+}
+
+#ifdef OSAL_HAS_SEM_CLOCKWAIT
+/*----------------------------------------------------------------
+ *
+ *  Purpose: Implemented per internal OSAL API
+ *           See prototype for argument/return detail
+ *
+ *-----------------------------------------------------------------*/
+int32 OS_CountSemTimedWaitUntil_Impl(const OS_object_token_t *token, OS_clock_type_t clock_type,
+                                     const OS_time_t *deadline)
+{
+    OS_impl_countsem_internal_record_t *impl = OS_OBJECT_TABLE_GET(OS_impl_count_sem_table, *token);
+    struct timespec ts = OS_Posix_SemDeadline(*deadline);
+
+    while (sem_clockwait(&impl->id, OS_Posix_SemClock(clock_type), &ts) != 0)
+    {
+        if (errno != EINTR)
+        {
+            return errno == ETIMEDOUT ? OS_SEM_TIMEOUT : OS_SEM_FAILURE;
+        }
+    }
+    return OS_SUCCESS;
+}
+#else
+/*----------------------------------------------------------------
+ *
+ *  Purpose: Implemented per internal OSAL API
+ *           See prototype for argument/return detail
+ *
+ *-----------------------------------------------------------------*/
+int32 OS_CountSemTimedWaitUntil_Impl(const OS_object_token_t *token, OS_clock_type_t clock_type,
+                                     const OS_time_t *deadline)
+{
+    return OS_ERR_OPERATION_NOT_SUPPORTED;
+}
+#endif

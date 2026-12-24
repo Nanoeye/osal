@@ -28,6 +28,9 @@
  ***************************************************************************************/
 
 #include "os-posix.h"
+#ifdef OSAL_HAS_SEM_CLOCKWAIT
+#include "os-impl-sem-clock.h"
+#endif
 #include "os-shared-mutex.h"
 #include "os-shared-idmap.h"
 #include "os-impl-mutex.h"
@@ -85,18 +88,22 @@ int32 OS_MutSemCreate_Impl(const OS_object_token_t *token, uint32 options)
         OS_DEBUG("Error: Mutex could not be created. pthread_mutexattr_setprotocol failed ID = %lu: %s\n",
                  OS_ObjectIdToInteger(OS_ObjectIdFromToken(token)),
                  strerror(return_code));
+        pthread_mutexattr_destroy(&mutex_attr);
         return OS_SEM_FAILURE;
     }
 
     /*
-    **  Set the mutex type to RECURSIVE so a thread can do nested locks
+    **  Keep recursive locking by default for existing users.
     */
-    return_code = pthread_mutexattr_settype(&mutex_attr, PTHREAD_MUTEX_RECURSIVE);
+    return_code = pthread_mutexattr_settype(&mutex_attr, options == OS_MUTSEM_OPT_NON_RECURSIVE
+                                                           ? PTHREAD_MUTEX_NORMAL
+                                                           : PTHREAD_MUTEX_RECURSIVE);
     if (return_code != 0)
     {
         OS_DEBUG("Error: Mutex could not be created. pthread_mutexattr_settype failed ID = %lu: %s\n",
                  OS_ObjectIdToInteger(OS_ObjectIdFromToken(token)),
                  strerror(return_code));
+        pthread_mutexattr_destroy(&mutex_attr);
         return OS_SEM_FAILURE;
     }
 
@@ -105,6 +112,7 @@ int32 OS_MutSemCreate_Impl(const OS_object_token_t *token, uint32 options)
     ** upon successful initialization, the state of the mutex becomes initialized and unlocked
     */
     return_code = pthread_mutex_init(&impl->id, &mutex_attr);
+    pthread_mutexattr_destroy(&mutex_attr);
     if (return_code != 0)
     {
         OS_DEBUG("Error: Mutex could not be created. ID = %lu: %s\n",
@@ -199,3 +207,76 @@ int32 OS_MutSemGetInfo_Impl(const OS_object_token_t *token, OS_mut_sem_prop_t *m
 {
     return OS_SUCCESS;
 }
+
+/*----------------------------------------------------------------
+ *
+ *  Purpose: Implemented per internal OSAL API
+ *           See prototype for argument/return detail
+ *
+ *-----------------------------------------------------------------*/
+int32 OS_MutSemTryTake_Impl(const OS_object_token_t *token)
+{
+    OS_impl_mutex_internal_record_t *impl = OS_OBJECT_TABLE_GET(OS_impl_mutex_table, *token);
+    int status = pthread_mutex_trylock(&impl->id);
+
+    return status == 0 ? OS_SUCCESS : (status == EBUSY ? OS_SEM_WOULD_BLOCK : OS_SEM_FAILURE);
+}
+
+#ifdef OSAL_HAS_SEM_CLOCKWAIT
+/*----------------------------------------------------------------
+ *
+ *  Purpose: Implemented per internal OSAL API
+ *           See prototype for argument/return detail
+ *
+ *-----------------------------------------------------------------*/
+int32 OS_MutSemTimedWaitUntil_Impl(const OS_object_token_t *token, OS_clock_type_t clock_type,
+                                   const OS_time_t *deadline)
+{
+    OS_impl_mutex_internal_record_t *impl = OS_OBJECT_TABLE_GET(OS_impl_mutex_table, *token);
+    struct timespec ts = OS_Posix_SemDeadline(*deadline);
+    int status = pthread_mutex_clocklock(&impl->id, OS_Posix_SemClock(clock_type), &ts);
+
+    return status == 0 ? OS_SUCCESS : (status == ETIMEDOUT ? OS_SEM_TIMEOUT : OS_SEM_FAILURE);
+}
+
+/*----------------------------------------------------------------
+ *
+ *  Purpose: Implemented per internal OSAL API
+ *           See prototype for argument/return detail
+ *
+ *-----------------------------------------------------------------*/
+int32 OS_MutSemTimedWait_Impl(const OS_object_token_t *token, uint32 msecs)
+{
+    OS_time_t deadline;
+
+    if (OS_GetMonotonicTime(&deadline) != OS_SUCCESS)
+    {
+        return OS_SEM_FAILURE;
+    }
+    deadline = OS_TimeAdd(deadline, OS_TimeFromTotalMilliseconds(msecs));
+    return OS_MutSemTimedWaitUntil_Impl(token, OS_CLOCK_MONOTONIC, &deadline);
+}
+#else
+/*----------------------------------------------------------------
+ *
+ *  Purpose: Implemented per internal OSAL API
+ *           See prototype for argument/return detail
+ *
+ *-----------------------------------------------------------------*/
+int32 OS_MutSemTimedWaitUntil_Impl(const OS_object_token_t *token, OS_clock_type_t clock_type,
+                                   const OS_time_t *deadline)
+{
+    return OS_ERR_OPERATION_NOT_SUPPORTED;
+}
+
+/*----------------------------------------------------------------
+ *
+ *  Purpose: Implemented per internal OSAL API
+ *           See prototype for argument/return detail
+ *
+ *-----------------------------------------------------------------*/
+int32 OS_MutSemTimedWait_Impl(const OS_object_token_t *token, uint32 msecs)
+{
+    return OS_ERR_OPERATION_NOT_SUPPORTED;
+}
+#endif

@@ -28,6 +28,13 @@
 #include "osconfig.h"
 #include "common_types.h"
 
+/** Clock domain of an absolute semaphore deadline. */
+typedef enum
+{
+    OS_CLOCK_REALTIME, /**< Use OS_GetLocalTime(). */
+    OS_CLOCK_MONOTONIC /**< Use OS_GetMonotonicTime(). */
+} OS_clock_type_t;
+
 /**
  * @brief OSAL time interval structure
  *

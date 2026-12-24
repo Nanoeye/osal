@@ -90,6 +90,25 @@ int32 OS_BinSemTake_Impl(const OS_object_token_t *token);
 
 /*----------------------------------------------------------------
 
+    Purpose: Attempt to acquire the semaphore without blocking.
+
+    Returns: OS_SUCCESS on success, OS_SEM_WOULD_BLOCK if unavailable,
+             or relevant error code
+ ------------------------------------------------------------------*/
+int32 OS_BinSemTryTake_Impl(const OS_object_token_t *token);
+
+/*----------------------------------------------------------------
+
+    Purpose: Acquire the semaphore before an absolute deadline in
+             the selected clock domain.
+
+    Returns: OS_SUCCESS on success, OS_SEM_TIMEOUT on expiry,
+             or relevant error code
+ ------------------------------------------------------------------*/
+int32 OS_BinSemTimedWaitUntil_Impl(const OS_object_token_t *token, OS_clock_type_t clock_type, const OS_time_t *deadline);
+
+/*----------------------------------------------------------------
+
     Purpose: Acquire the semaphore, with a time limit
 
     Returns: OS_SUCCESS on success, or relevant error code

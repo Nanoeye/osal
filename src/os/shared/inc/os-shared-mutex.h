@@ -76,6 +76,34 @@ int32 OS_MutSemTake_Impl(const OS_object_token_t *token);
 
 /*----------------------------------------------------------------
 
+    Purpose: Attempt to acquire the mutex without blocking.
+
+    Returns: OS_SUCCESS on success, OS_SEM_WOULD_BLOCK if unavailable,
+             or relevant error code
+ ------------------------------------------------------------------*/
+int32 OS_MutSemTryTake_Impl(const OS_object_token_t *token);
+
+/*----------------------------------------------------------------
+
+    Purpose: Acquire the mutex with a relative monotonic timeout.
+
+    Returns: OS_SUCCESS on success, OS_SEM_TIMEOUT on expiry,
+             or relevant error code
+ ------------------------------------------------------------------*/
+int32 OS_MutSemTimedWait_Impl(const OS_object_token_t *token, uint32 msecs);
+
+/*----------------------------------------------------------------
+
+    Purpose: Acquire the mutex before an absolute deadline in
+             the selected clock domain.
+
+    Returns: OS_SUCCESS on success, OS_SEM_TIMEOUT on expiry,
+             or relevant error code
+ ------------------------------------------------------------------*/
+int32 OS_MutSemTimedWaitUntil_Impl(const OS_object_token_t *token, OS_clock_type_t clock_type, const OS_time_t *deadline);
+
+/*----------------------------------------------------------------
+
     Purpose: Free the OS resources associated with a mutex object
 
     Returns: OS_SUCCESS on success, or relevant error code

@@ -106,3 +106,45 @@ int32 OS_MutSemTake_Impl(const OS_object_token_t *token)
 
     return UT_GenStub_GetReturnValue(OS_MutSemTake_Impl, int32);
 }
+
+/*
+ * ----------------------------------------------------
+ * Generated stub function for OS_MutSemTryTake_Impl()
+ * ----------------------------------------------------
+ */
+int32 OS_MutSemTryTake_Impl(const OS_object_token_t *token)
+{
+    UT_GenStub_SetupReturnBuffer(OS_MutSemTryTake_Impl, int32);
+    UT_GenStub_AddParam(OS_MutSemTryTake_Impl, const OS_object_token_t *, token);
+    UT_GenStub_Execute(OS_MutSemTryTake_Impl, Basic, NULL);
+    return UT_GenStub_GetReturnValue(OS_MutSemTryTake_Impl, int32);
+}
+
+/*
+ * ----------------------------------------------------
+ * Generated stub function for OS_MutSemTimedWait_Impl()
+ * ----------------------------------------------------
+ */
+int32 OS_MutSemTimedWait_Impl(const OS_object_token_t *token, uint32 msecs)
+{
+    UT_GenStub_SetupReturnBuffer(OS_MutSemTimedWait_Impl, int32);
+    UT_GenStub_AddParam(OS_MutSemTimedWait_Impl, const OS_object_token_t *, token);
+    UT_GenStub_AddParam(OS_MutSemTimedWait_Impl, uint32, msecs);
+    UT_GenStub_Execute(OS_MutSemTimedWait_Impl, Basic, NULL);
+    return UT_GenStub_GetReturnValue(OS_MutSemTimedWait_Impl, int32);
+}
+
+/*
+ * ----------------------------------------------------
+ * Generated stub function for OS_MutSemTimedWaitUntil_Impl()
+ * ----------------------------------------------------
+ */
+int32 OS_MutSemTimedWaitUntil_Impl(const OS_object_token_t *token, OS_clock_type_t clock_type, const OS_time_t *deadline)
+{
+    UT_GenStub_SetupReturnBuffer(OS_MutSemTimedWaitUntil_Impl, int32);
+    UT_GenStub_AddParam(OS_MutSemTimedWaitUntil_Impl, const OS_object_token_t *, token);
+    UT_GenStub_AddParam(OS_MutSemTimedWaitUntil_Impl, OS_clock_type_t, clock_type);
+    UT_GenStub_AddParam(OS_MutSemTimedWaitUntil_Impl, const OS_time_t *, deadline);
+    UT_GenStub_Execute(OS_MutSemTimedWaitUntil_Impl, Basic, NULL);
+    return UT_GenStub_GetReturnValue(OS_MutSemTimedWaitUntil_Impl, int32);
+}
