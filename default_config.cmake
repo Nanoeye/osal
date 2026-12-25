@@ -286,7 +286,7 @@ set(OSAL_CONFIG_MAX_RWLOCKS             20
 )
 
 # The maximum number of condition variables to support
-set(OSAL_CONFIG_MAX_CONDVARS             4
+set(OSAL_CONFIG_MAX_CONDVARS             64
     CACHE STRING "Maximum Number of Condition Variables to support"
 )
 
