@@ -121,7 +121,7 @@ enum
  * still exist, in the form of a CPU register or external oscillator.  This API only
  * accesses a monotonic clock if one is provided by the operating system.
  *
- * To read a platform-specific monotonic clock in CFE, see CFE_PSP_GetTime().
+ * To read a platform-specific monotonic clock in CFE, see PSP_GetTime().
  *
  * @param[out]  time_struct An OS_time_t that will be set to the monotonic time @nonnull
  *
